@@ -93,6 +93,9 @@ The container serves on port 5000 and binds to `0.0.0.0`, so `-p 5000:5000`
 makes it reachable from the host. If port 5000 is already in use, map a
 different host port (for example `-p 5001:5000`).
 
+On startup Flask also prints a `172.17.0.x` address; that is the container's
+internal address. From the host, use `http://127.0.0.1:5000`.
+
 Data is kept in memory, so everything you add is lost when the container stops.
 
 The image on Docker Hub is `<dockerhub-user>/cisc327-a4:latest`. To run it
@@ -110,7 +113,7 @@ Prerequisite: Python 3.12.
 Unit and API tests (the same ones CI runs):
 
 ```bash
-pytest --ignore=tests/e2e
+python -m pytest --ignore=tests/e2e
 ```
 
 ### End-to-end (browser) tests
@@ -127,12 +130,26 @@ Start the app, either locally (`python run.py`) or in Docker (see above). Then,
 in a second terminal, run:
 
 ```bash
-pytest tests/e2e -v            # headless
-pytest tests/e2e -v --headed   # watch the browser
+python -m pytest tests/e2e -v            # headless
+python -m pytest tests/e2e -v --headed   # watch the browser
 ```
 
+Use `python -m pytest`, not bare `pytest`: it puts this folder on the import
+path so the tests can import `app`.
+
 The tests use `http://127.0.0.1:5000` by default. To target another address,
-set `E2E_BASE_URL` (for example `E2E_BASE_URL=http://127.0.0.1:5001`). Each test
-creates its own equipment and renters with unique names, so the suite can be
-run repeatedly against the same server.
+set `E2E_BASE_URL`:
+
+```bash
+# bash
+E2E_BASE_URL=http://127.0.0.1:5001 python -m pytest tests/e2e -v
+```
+
+```powershell
+# PowerShell
+$env:E2E_BASE_URL = "http://127.0.0.1:5001"; python -m pytest tests/e2e -v
+```
+
+Each test creates its own equipment and renters with unique names, so the suite
+can be run repeatedly against the same server.
 
