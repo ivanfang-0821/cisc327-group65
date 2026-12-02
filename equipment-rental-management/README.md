@@ -71,9 +71,68 @@ returns `400` and creates no rental when:
 
 The Rentals page in the web UI follows the same rules.
 
-## Tests
+## Running with Docker
+
+Prerequisite: [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+(on Windows, use the WSL 2 backend). Run these commands from this folder
+(`equipment-rental-management`), where the `Dockerfile` is.
 
 ```bash
-pytest
+# Build the image
+docker build -t cisc327-a4 .
+
+# Run it; the app is served at http://127.0.0.1:5000
+docker run --rm -p 5000:5000 cisc327-a4
+
+# Or run it in the background, then stop it
+docker run -d --rm --name cisc327-a4 -p 5000:5000 cisc327-a4
+docker stop cisc327-a4
 ```
+
+The container serves on port 5000 and binds to `0.0.0.0`, so `-p 5000:5000`
+makes it reachable from the host. If port 5000 is already in use, map a
+different host port (for example `-p 5001:5000`).
+
+Data is kept in memory, so everything you add is lost when the container stops.
+
+The image on Docker Hub is `<dockerhub-user>/cisc327-a4:latest`. To run it
+without building:
+
+```bash
+docker pull <dockerhub-user>/cisc327-a4:latest
+docker run --rm -p 5000:5000 <dockerhub-user>/cisc327-a4:latest
+```
+
+## Tests
+
+Prerequisite: Python 3.12.
+
+Unit and API tests (the same ones CI runs):
+
+```bash
+pytest --ignore=tests/e2e
+```
+
+### End-to-end (browser) tests
+
+The Playwright tests in `tests/e2e/` drive a real browser against a running
+server. Install the extra dependencies once:
+
+```bash
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+```
+
+Start the app, either locally (`python run.py`) or in Docker (see above). Then,
+in a second terminal, run:
+
+```bash
+pytest tests/e2e -v            # headless
+pytest tests/e2e -v --headed   # watch the browser
+```
+
+The tests use `http://127.0.0.1:5000` by default. To target another address,
+set `E2E_BASE_URL` (for example `E2E_BASE_URL=http://127.0.0.1:5001`). Each test
+creates its own equipment and renters with unique names, so the suite can be
+run repeatedly against the same server.
 
