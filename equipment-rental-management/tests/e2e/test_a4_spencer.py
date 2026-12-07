@@ -1,5 +1,7 @@
 import random
 import re
+import pytest
+pytest.importorskip("playwright")
 from playwright.sync_api import Page, expect
 
 BASE_URL = "http://127.0.0.1:5000"
@@ -15,7 +17,7 @@ def _add_equipment_and_get_id(page: Page, name: str, category: str, total_units:
     row = page.locator("tr").filter(has_text=name).first
     expect(row).to_be_visible()
     eq_id = row.locator("td").first.inner_text().strip()
-    
+
     assert eq_id.isdigit(), f"Expected numeric equipment ID, got: {eq_id!r}"
     return eq_id
 
