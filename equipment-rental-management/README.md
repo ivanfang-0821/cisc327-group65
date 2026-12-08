@@ -98,12 +98,12 @@ internal address. From the host, use `http://127.0.0.1:5000`.
 
 Data is kept in memory, so everything you add is lost when the container stops.
 
-The image on Docker Hub is `<dockerhub-user>/cisc327-a4:latest`. To run it
+The image is on Docker Hub as [`ivanfang06/cisc327-a4:latest`](https://hub.docker.com/r/ivanfang06/cisc327-a4). To run it
 without building:
 
 ```bash
-docker pull <dockerhub-user>/cisc327-a4:latest
-docker run --rm -p 5000:5000 <dockerhub-user>/cisc327-a4:latest
+docker pull ivanfang06/cisc327-a4:latest
+docker run --rm -p 5000:5000 ivanfang06/cisc327-a4:latest
 ```
 
 ## Tests
